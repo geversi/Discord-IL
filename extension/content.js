@@ -124,8 +124,9 @@
     let item = list.querySelector(HEBREW_OPTION);
     if (!item) {
       item = reference.cloneNode(false);
-      item.removeAttribute("id");
-      item.removeAttribute("aria-activedescendant");
+      const referenceClasses = reference.getAttribute("class") || "";
+      [...item.attributes].forEach(attribute => item.removeAttribute(attribute.name));
+      if (referenceClasses) item.setAttribute("class", referenceClasses);
       item.setAttribute("role", "option");
       item.setAttribute("tabindex", "-1");
       item.setAttribute("data-discord-il-hebrew-option", "true");
