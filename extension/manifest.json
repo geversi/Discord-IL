@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Discord IL — עברית לדיסקורד",
-  "version": "0.8.1",
+  "version": "0.8.2",
   "description": "שכבת תרגום עברית לממשק Discord Web.",
   "permissions": [
     "storage"
