@@ -234,6 +234,10 @@
     // updates those constantly and observing them can create render loops.
     observer = new MutationObserver(records => {
       for (const record of records) {
+        if (record.type === "characterData" || record.type === "attributes") {
+          scheduleFaviconBadge();
+          continue;
+        }
         for (const node of record.addedNodes) {
           if (node.nodeType === Node.ELEMENT_NODE || node.nodeType === Node.TEXT_NODE) scan(node);
           if (node.nodeType === Node.ELEMENT_NODE &&
@@ -244,7 +248,7 @@
         }
       }
     });
-    observer.observe(document.body, { subtree: true, childList: true });
+    observer.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["aria-label", "class", "data-count"] });
 
     chrome.storage.onChanged.addListener(changes => {
       if (changes.discordILHebrewSelected) hebrewLanguageSelected = Boolean(changes.discordILHebrewSelected.newValue);
