@@ -9,7 +9,7 @@ The Chromium extension source is in `extension/`.
 2. Open `chrome://extensions` (or `brave://extensions`).
 3. Enable **Developer mode**.
 4. Select **Load unpacked** and choose the `extension/` directory.
-5. Open Discord Web → **User Settings → Language**, then choose **עברית 🇮🇱 (Discord IL)** from the language picker. This is a local translation layer; Discord does not provide an official Hebrew locale.
+5. Click the **Discord IL** toolbar icon and enable **הפעלת התרגום**. The native Discord language and country/flag selection are left untouched.
 
 The extension stores only its enabled/disabled preference with `chrome.storage.local`.
 
@@ -37,8 +37,7 @@ The static website is in the repository root. The website's **Download Discord I
 
 - Hebrew interface dictionary and dynamic DOM translation.
 - Avoids translating message bodies, editable content, code blocks and user-generated content.
-- Direct Message icon visibility safeguards.
-- Browser tab unread badge mirroring (needs validation against Discord UI updates).
+- Discord's native icons, language picker, country and flag selection are left untouched.
 - Separate Vencord desktop plugin with settings and no keyboard shortcut.
 - Responsive Hebrew landing page.
 
