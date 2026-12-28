@@ -87,7 +87,6 @@
   }
 
   function restore() {
-    for (const [node, original] of []) node.nodeValue = original;
     // Restore only text nodes currently present in the document.
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     while (walker.nextNode()) {
@@ -110,7 +109,7 @@
     observer = new MutationObserver(records => {
       for (const record of records) {
         for (const node of record.addedNodes) {
-          if (node.nodeType === Node.ELEMENT_NODE) scan(node);
+          if (node.nodeType === Node.ELEMENT_NODE || node.nodeType === Node.TEXT_NODE) scan(node);
         }
       }
     });
