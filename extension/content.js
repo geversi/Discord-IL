@@ -181,7 +181,7 @@
     const reference = options.find(el =>
       /(English, US|English, UK|Deutsch|Dansk|Español|Français|Português|日本語)/.test((el.textContent || "").trim())
     );
-    if (!reference) return;
+    if (!reference) { updateLanguageTrigger(); return; }
 
     const list = reference.closest("[role='listbox']") || reference.parentElement;
     if (!list) return;
@@ -245,6 +245,7 @@
     enabled = Boolean(stored.discordILEnabled);
     hebrewLanguageSelected = Boolean(stored.discordILHebrewSelected);
     if (enabled) scan(document.body);
+    updateLanguageTrigger();
     ensureHebrewLanguageOption();
     updateFaviconBadge();
 
@@ -258,6 +259,7 @@
         }
         for (const node of record.addedNodes) {
           if (node.nodeType === Node.ELEMENT_NODE || node.nodeType === Node.TEXT_NODE) scan(node);
+          updateLanguageTrigger();
           if (node.nodeType === Node.ELEMENT_NODE &&
               (node.matches("[role='listbox'],[role='option']") || node.querySelector?.("[role='listbox'],[role='option']"))) {
             scheduleHebrewLanguageOption();
