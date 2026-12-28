@@ -185,6 +185,7 @@ const SKIP = "[role=article],[role=log],[data-list-item-id*='message'],[class*='
 let observer: MutationObserver | undefined;
 let style: HTMLStyleElement | undefined;
 let hebrewLanguageSelected = false;
+let languageOptionTimer: number | undefined;
 const HEBREW_OPTION = "[data-discord-il-hebrew-option='true']";
 
 function translateText(node: Text) {
@@ -219,6 +220,11 @@ function scan(root: Node) {
     root.childNodes.forEach(scan);
 }
 
+
+function scheduleHebrewLanguageOption() {
+    window.clearTimeout(languageOptionTimer);
+    languageOptionTimer = window.setTimeout(ensureHebrewLanguageOption, 120);
+}
 
 function ensureHebrewLanguageOption() {
     if (!settings.store.showHebrewLanguageOption) return;
@@ -305,7 +311,7 @@ function startObserver() {
         if (!settings.store.translateInterface) return;
         for (const mutation of mutations) {
             if (mutation.type === "childList") mutation.addedNodes.forEach(scan);
-            ensureHebrewLanguageOption();
+            scheduleHebrewLanguageOption();
         }
     });
     observer.observe(document.body, {
