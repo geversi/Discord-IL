@@ -1,15 +1,2 @@
-/* Discord IL: repair direct-message icon visibility without changing Discord layout. */
-nav [aria-label*="Direct Messages" i] svg,
-nav [aria-label*="Messages" i] svg,
-[data-list-item-id*="private-channels"] svg,
-#private-channels svg {
-  display: block !important;
-  visibility: visible !important;
-  opacity: 1 !important;
-}
-nav [aria-label*="Direct Messages" i] svg *,
-nav [aria-label*="Messages" i] svg * {
-  visibility: visible !important;
-  opacity: 1 !important;
-}
-.discord-il-hebrew { direction: rtl !important; text-align: right !important; }
+/* Intentionally no global icon overrides.
+   Discord's native icons and favicon must remain untouched. */
