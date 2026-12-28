@@ -1,0 +1,1 @@
+const checkbox=document.getElementById("enabled");chrome.storage.local.get({discordILEnabled:true}).then(v=>checkbox.checked=v.discordILEnabled);checkbox.addEventListener("change",()=>chrome.storage.local.set({discordILEnabled:checkbox.checked}));
