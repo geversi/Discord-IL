@@ -106,6 +106,53 @@
   let hebrewLanguageSelected = false;
   const HEBREW_OPTION = "[data-discord-il-hebrew-option='true']";
 
+
+  // Mirror unread count on the tab while retaining Discord's own favicon.
+  let faviconOriginal = null;
+  let faviconCount = -1;
+  let faviconTimer;
+  function readUnreadCount() {
+    let count = 0;
+    document.querySelectorAll('[class*="numberBadge"],[aria-label*="unread" i],[aria-label*="notification" i]').forEach(el => {
+      const label = (el.getAttribute("aria-label") || "") + " " + (el.textContent || "");
+      const match = label.match(/(?:^|\D)(\d{1,3})(?:\D|$)/);
+      if (match) count = Math.max(count, Number(match[1]) || 0);
+      else if (/unread|notification/i.test(label)) count = Math.max(count, 1);
+    });
+    return count;
+  }
+  function updateFaviconBadge() {
+    const link = document.querySelector('link[rel~="icon"]');
+    if (!link) return;
+    if (faviconOriginal === null) faviconOriginal = link.href;
+    const count = readUnreadCount();
+    if (count === faviconCount) return;
+    faviconCount = count;
+    if (count <= 0) { link.href = faviconOriginal; return; }
+    const image = new Image();
+    image.crossOrigin = "anonymous";
+    image.onload = () => {
+      if (faviconCount !== count || !link.isConnected) return;
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = 64;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+      ctx.drawImage(image, 0, 0, 64, 64);
+      ctx.fillStyle = "#f23f43";
+      ctx.beginPath(); ctx.arc(49, 15, 14, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#fff"; ctx.font = "bold 15px Arial";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(count > 99 ? "99+" : String(count), 49, 15);
+      link.href = canvas.toDataURL("image/png");
+    };
+    image.onerror = () => {};
+    image.src = faviconOriginal;
+  }
+  function scheduleFaviconBadge() {
+    clearTimeout(faviconTimer);
+    faviconTimer = setTimeout(updateFaviconBadge, 180);
+  }
+
   let languageOptionTimer;
   function scheduleHebrewLanguageOption() {
     clearTimeout(languageOptionTimer);
@@ -181,6 +228,7 @@
     hebrewLanguageSelected = Boolean(stored.discordILHebrewSelected);
     if (enabled) scan(document.body);
     ensureHebrewLanguageOption();
+    updateFaviconBadge();
 
     // Observe inserted UI only. Do not observe text/attribute changes: Discord
     // updates those constantly and observing them can create render loops.
@@ -192,6 +240,7 @@
               (node.matches("[role='listbox'],[role='option']") || node.querySelector?.("[role='listbox'],[role='option']"))) {
             scheduleHebrewLanguageOption();
           }
+          scheduleFaviconBadge();
         }
       }
     });
