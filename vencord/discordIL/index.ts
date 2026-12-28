@@ -222,7 +222,7 @@ export default definePlugin({
     name: "DiscordIL",
     description: "שכבת ממשק עברית ל-Discord עם תיקוני נראות.",
     settings,
-    authors: [],
+    authors: [{ name: "Discord IL", id: 0n }],
     tags: ["Appearance", "Utility"],
     start() {
         if (document.readyState === "loading") {
