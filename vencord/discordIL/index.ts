@@ -248,7 +248,7 @@ function ensureHebrewLanguageOption() {
     const reference = options.find(el =>
         /(English, US|English, UK|Deutsch|Dansk|Español|Français|Português|日本語)/.test((el.textContent || "").trim())
     );
-    if (!reference) return;
+    if (!reference) { updateLanguageTrigger(); return; }
     const list = reference.closest("[role='listbox']") || reference.parentElement;
     if (!list) return;
     let item = list.querySelector<HTMLElement>(HEBREW_OPTION);
@@ -332,6 +332,7 @@ function startObserver() {
             if (mutation.type === "childList") {
                 mutation.addedNodes.forEach(node => {
                     scan(node);
+                    updateLanguageTrigger();
                     if (node instanceof Element &&
                         (node.matches("[role='listbox'],[role='option']") || node.querySelector("[role='listbox'],[role='option']"))) {
                         scheduleHebrewLanguageOption();
