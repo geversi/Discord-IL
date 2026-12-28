@@ -226,6 +226,22 @@ function scheduleHebrewLanguageOption() {
     languageOptionTimer = window.setTimeout(ensureHebrewLanguageOption, 120);
 }
 
+
+function updateLanguageTrigger() {
+    if (!hebrewLanguageSelected) return;
+    const trigger = [...document.querySelectorAll<HTMLElement>("[role='combobox'],[aria-haspopup='listbox']")]
+        .find(el => /(English, US|English, UK|Deutsch|Dansk|Español|Français|Português|日本語)/.test(el.textContent || ""));
+    if (!trigger) return;
+    const walker = document.createTreeWalker(trigger, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+        const node = walker.currentNode as Text;
+        if (/(English, US|English, UK|Deutsch|Dansk|Español|Français|Português|日本語)/.test(node.data)) {
+            node.data = node.data.replace(/English, US|English, UK|Deutsch|Dansk|Español|Français|Português|日本語/, "עברית");
+            break;
+        }
+    }
+}
+
 function ensureHebrewLanguageOption() {
     if (!settings.store.showHebrewLanguageOption) return;
     const options = [...document.querySelectorAll<HTMLElement>("[role='option']")];
@@ -267,6 +283,7 @@ function ensureHebrewLanguageOption() {
     item.setAttribute("aria-selected", String(hebrewLanguageSelected));
     const check = item.querySelector<HTMLElement>("[data-discord-il-check]");
     if (check) check.style.display = hebrewLanguageSelected ? "inline" : "none";
+    updateLanguageTrigger();
 }
 
 function onLanguageOptionClick(event: MouseEvent) {
