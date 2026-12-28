@@ -312,8 +312,15 @@ function startObserver() {
     observer = new MutationObserver(mutations => {
         if (!settings.store.translateInterface) return;
         for (const mutation of mutations) {
-            if (mutation.type === "childList") mutation.addedNodes.forEach(scan);
-            scheduleHebrewLanguageOption();
+            if (mutation.type === "childList") {
+                mutation.addedNodes.forEach(node => {
+                    scan(node);
+                    if (node instanceof Element &&
+                        (node.matches("[role='listbox'],[role='option']") || node.querySelector("[role='listbox'],[role='option']"))) {
+                        scheduleHebrewLanguageOption();
+                    }
+                });
+            }
         }
     });
     observer.observe(document.body, {
