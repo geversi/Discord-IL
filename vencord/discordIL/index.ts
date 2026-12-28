@@ -267,8 +267,8 @@ export default definePlugin({
     name: "DiscordIL",
     description: "שכבת ממשק עברית ל-Discord עם תיקוני נראות.",
     settings,
+    // TODO: Replace 0n with the maintainer Discord user ID before publishing.
     authors: [{ name: "Discord IL", id: 0n }],
-    tags: ["Appearance", "Utility"],
     start() {
         if (document.readyState === "loading") {
             document.addEventListener("DOMContentLoaded", startObserver, { once: true });
