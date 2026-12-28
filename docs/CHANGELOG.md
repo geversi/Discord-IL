@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.8.2 — Restore native Discord UI
+- Removed the injected fake Hebrew language entry and language-trigger rewriting.
+- Restored the browser extension's stable translation implementation.
+- Removed CSS overrides targeting Discord's native Direct Message icons.
+- Removed the Vencord fake language picker and icon overrides.
+- Updated install instructions: enable Hebrew translation from the Discord IL toolbar popup; native Discord language/country/flag selection stays unchanged.
+
+
 ## 0.8.1 — Hebrew language picker
 - Added a Hebrew (Discord IL) option inside Discord's existing language dropdown for the browser extension.
 - Selecting the Hebrew option enables the local Hebrew translation layer and persists the selection.
