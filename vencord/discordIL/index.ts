@@ -16,11 +16,6 @@ const settings = definePluginSettings({
         description: "יישור רכיבי ממשק בעברית מימין לשמאל",
         default: true
     },
-    repairDirectMessageIcons: {
-        type: OptionType.BOOLEAN,
-        description: "תיקון נראות סמלי ההודעות הישירות",
-        default: true
-    },
     showHebrewLanguageOption: {
         type: OptionType.BOOLEAN,
         description: "הצגת עברית ברשימת השפות של Discord",
@@ -183,10 +178,6 @@ const INTERACTIVE = "button,[role=button],[role=menuitem],[role=tab],[role=optio
 const SKIP = "[role=article],[role=log],[data-list-item-id*='message'],[class*='messageContent'],[class*='markup'],[contenteditable=true],[role=textbox],textarea,input,pre,code,[translate=no]";
 
 let observer: MutationObserver | undefined;
-let style: HTMLStyleElement | undefined;
-let hebrewLanguageSelected = false;
-let languageOptionTimer: number | undefined;
-const HEBREW_OPTION = "[data-discord-il-hebrew-option='true']";
 
 function translateText(node: Text) {
     const parent = node.parentElement;
@@ -221,122 +212,15 @@ function scan(root: Node) {
 }
 
 
-function scheduleHebrewLanguageOption() {
-    window.clearTimeout(languageOptionTimer);
-    languageOptionTimer = window.setTimeout(ensureHebrewLanguageOption, 120);
-}
-
-
-function updateLanguageTrigger() {
-    if (!hebrewLanguageSelected) return;
-    const trigger = [...document.querySelectorAll<HTMLElement>("[role='combobox'],[aria-haspopup='listbox']")]
-        .find(el => /(English, US|English, UK|Deutsch|Dansk|Español|Français|Português|日本語)/.test(el.textContent || ""));
-    if (!trigger) return;
-    const walker = document.createTreeWalker(trigger, NodeFilter.SHOW_TEXT);
-    while (walker.nextNode()) {
-        const node = walker.currentNode as Text;
-        if (/(English, US|English, UK|Deutsch|Dansk|Español|Français|Português|日本語)/.test(node.data)) {
-            node.data = node.data.replace(/English, US|English, UK|Deutsch|Dansk|Español|Français|Português|日本語/, "עברית");
-            break;
-        }
-    }
-}
-
-function ensureHebrewLanguageOption() {
-    if (!settings.store.showHebrewLanguageOption) return;
-    const options = [...document.querySelectorAll<HTMLElement>("[role='option']")];
-    const reference = options.find(el =>
-        /(English, US|English, UK|Deutsch|Dansk|Español|Français|Português|日本語)/.test((el.textContent || "").trim())
-    );
-    if (!reference) { updateLanguageTrigger(); return; }
-    const list = reference.closest("[role='listbox']") || reference.parentElement;
-    if (!list) return;
-    let item = list.querySelector<HTMLElement>(HEBREW_OPTION);
-    if (!item) {
-        item = reference.cloneNode(false) as HTMLElement;
-        const referenceClasses = reference.getAttribute("class") || "";
-        [...item.attributes].forEach(attribute => item.removeAttribute(attribute.name));
-        if (referenceClasses) item.setAttribute("class", referenceClasses);
-        item.setAttribute("role", "option");
-        item.setAttribute("tabindex", "-1");
-        item.setAttribute("data-discord-il-hebrew-option", "true");
-        item.style.display = "flex";
-        item.style.alignItems = "center";
-        item.style.justifyContent = "space-between";
-        item.style.gap = "12px";
-        item.style.cursor = "pointer";
-        item.replaceChildren();
-        const left = document.createElement("span");
-        left.textContent = "🇮🇱  עברית";
-        const right = document.createElement("span");
-        right.textContent = "Hebrew";
-        right.style.marginInlineStart = "auto";
-        right.style.fontSize = "0.9em";
-        right.style.opacity = "0.9";
-        const check = document.createElement("span");
-        check.textContent = "✓";
-        check.dataset.discordIlCheck = "true";
-        check.style.display = "none";
-        item.append(left, right, check);
-        reference.insertAdjacentElement("afterend", item);
-    }
-    item.setAttribute("aria-selected", String(hebrewLanguageSelected));
-    const check = item.querySelector<HTMLElement>("[data-discord-il-check]");
-    if (check) check.style.display = hebrewLanguageSelected ? "inline" : "none";
-    updateLanguageTrigger();
-}
-
-function onLanguageOptionClick(event: MouseEvent) {
-    const target = event.target instanceof Element ? event.target.closest(HEBREW_OPTION) : null;
-    if (!target) return;
-    event.preventDefault();
-    event.stopPropagation();
-    event.stopImmediatePropagation();
-    hebrewLanguageSelected = true;
-    if (settings.store.translateInterface) scan(document.body);
-    ensureHebrewLanguageOption();
-}
-
-function applyStyles() {
-    style?.remove();
-    style = document.createElement("style");
-    style.id = "discord-il-vencord-styles";
-    style.textContent = `
-        ${settings.store.repairDirectMessageIcons ? `
-        nav [aria-label*="Direct Messages" i] svg,
-        nav [aria-label*="Messages" i] svg,
-        [data-list-item-id*="private-channels"] svg,
-        #private-channels svg {
-            display: block !important;
-            visibility: visible !important;
-            opacity: 1 !important;
-        }
-        nav [aria-label*="Direct Messages" i] svg *,
-        nav [aria-label*="Messages" i] svg * {
-            visibility: visible !important;
-            opacity: 1 !important;
-        }` : ""}
-    `;
-    document.head?.append(style);
-}
-
 function startObserver() {
     if (!document.body || observer) return;
     if (settings.store.translateInterface) scan(document.body);
-    applyStyles();
-    ensureHebrewLanguageOption();
-    document.addEventListener("click", onLanguageOptionClick, true);
     observer = new MutationObserver(mutations => {
         if (!settings.store.translateInterface) return;
         for (const mutation of mutations) {
             if (mutation.type === "childList") {
                 mutation.addedNodes.forEach(node => {
                     scan(node);
-                    updateLanguageTrigger();
-                    if (node instanceof Element &&
-                        (node.matches("[role='listbox'],[role='option']") || node.querySelector("[role='listbox'],[role='option']"))) {
-                        scheduleHebrewLanguageOption();
-                    }
                 });
             }
         }
@@ -352,9 +236,6 @@ function startObserver() {
 function stopObserver() {
     observer?.disconnect();
     observer = undefined;
-    document.removeEventListener("click", onLanguageOptionClick, true);
-    style?.remove();
-    style = undefined;
 }
 
 export default definePlugin({
