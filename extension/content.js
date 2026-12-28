@@ -99,10 +99,81 @@
     }
   }
 
+
+  // Add Hebrew as a first-class-looking choice inside Discord's existing
+  // language picker. Selecting it enables this extension's Hebrew layer;
+  // Discord itself does not ship an official Hebrew locale.
+  let hebrewLanguageSelected = false;
+  const HEBREW_OPTION = "[data-discord-il-hebrew-option='true']";
+
+  function ensureHebrewLanguageOption() {
+    const options = [...document.querySelectorAll("[role='option']")];
+    const reference = options.find(el =>
+      /^(English, US|English, UK|Deutsch|Dansk|Español|Français|Português|日本語)$/.test((el.textContent || "").trim())
+    );
+    if (!reference) return;
+
+    const list = reference.closest("[role='listbox']") || reference.parentElement;
+    if (!list) return;
+    let item = list.querySelector(HEBREW_OPTION);
+    if (!item) {
+      item = reference.cloneNode(false);
+      item.removeAttribute("id");
+      item.removeAttribute("aria-activedescendant");
+      item.setAttribute("role", "option");
+      item.setAttribute("tabindex", "-1");
+      item.setAttribute("data-discord-il-hebrew-option", "true");
+      item.style.display = "flex";
+      item.style.alignItems = "center";
+      item.style.justifyContent = "space-between";
+      item.style.gap = "12px";
+      item.style.cursor = "pointer";
+      item.replaceChildren();
+
+      const left = document.createElement("span");
+      left.textContent = "🇮🇱  עברית";
+      left.style.display = "inline-flex";
+      left.style.alignItems = "center";
+      left.style.gap = "8px";
+
+      const right = document.createElement("span");
+      right.textContent = "Hebrew";
+      right.style.marginInlineStart = "auto";
+      right.style.fontSize = "0.9em";
+      right.style.opacity = "0.9";
+
+      const check = document.createElement("span");
+      check.textContent = "✓";
+      check.setAttribute("aria-hidden", "true");
+      check.dataset.discordIlCheck = "true";
+      check.style.display = "none";
+      item.append(left, right, check);
+      reference.insertAdjacentElement("afterend", item);
+    }
+    item.setAttribute("aria-selected", String(hebrewLanguageSelected));
+    const check = item.querySelector("[data-discord-il-check]");
+    if (check) check.style.display = hebrewLanguageSelected ? "inline" : "none";
+  }
+
+  document.addEventListener("click", event => {
+    const target = event.target instanceof Element ? event.target.closest(HEBREW_OPTION) : null;
+    if (!target) return;
+    event.preventDefault();
+    event.stopPropagation();
+    event.stopImmediatePropagation();
+    hebrewLanguageSelected = true;
+    enabled = true;
+    chrome.storage.local.set({ discordILEnabled: true, discordILHebrewSelected: true });
+    scan(document.body);
+    ensureHebrewLanguageOption();
+  }, true);
+
   async function init() {
-    const stored = await chrome.storage.local.get({ discordILEnabled: true });
+    const stored = await chrome.storage.local.get({ discordILEnabled: true, discordILHebrewSelected: false });
     enabled = Boolean(stored.discordILEnabled);
+    hebrewLanguageSelected = Boolean(stored.discordILHebrewSelected);
     if (enabled) scan(document.body);
+    ensureHebrewLanguageOption();
 
     // Observe inserted UI only. Do not observe text/attribute changes: Discord
     // updates those constantly and observing them can create render loops.
@@ -110,16 +181,19 @@
       for (const record of records) {
         for (const node of record.addedNodes) {
           if (node.nodeType === Node.ELEMENT_NODE || node.nodeType === Node.TEXT_NODE) scan(node);
+          ensureHebrewLanguageOption();
         }
       }
     });
     observer.observe(document.body, { subtree: true, childList: true });
 
     chrome.storage.onChanged.addListener(changes => {
-      if (!changes.discordILEnabled) return;
+      if (changes.discordILHebrewSelected) hebrewLanguageSelected = Boolean(changes.discordILHebrewSelected.newValue);
+      if (!changes.discordILEnabled) { ensureHebrewLanguageOption(); return; }
       enabled = Boolean(changes.discordILEnabled.newValue);
       if (enabled) scan(document.body);
       else restore();
+      ensureHebrewLanguageOption();
     });
   }
 
