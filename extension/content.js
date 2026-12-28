@@ -106,10 +106,16 @@
   let hebrewLanguageSelected = false;
   const HEBREW_OPTION = "[data-discord-il-hebrew-option='true']";
 
+  let languageOptionTimer;
+  function scheduleHebrewLanguageOption() {
+    clearTimeout(languageOptionTimer);
+    languageOptionTimer = setTimeout(ensureHebrewLanguageOption, 120);
+  }
+
   function ensureHebrewLanguageOption() {
     const options = [...document.querySelectorAll("[role='option']")];
     const reference = options.find(el =>
-      /^(English, US|English, UK|Deutsch|Dansk|Español|Français|Português|日本語)$/.test((el.textContent || "").trim())
+      /(English, US|English, UK|Deutsch|Dansk|Español|Français|Português|日本語)/.test((el.textContent || "").trim())
     );
     if (!reference) return;
 
@@ -181,7 +187,7 @@
       for (const record of records) {
         for (const node of record.addedNodes) {
           if (node.nodeType === Node.ELEMENT_NODE || node.nodeType === Node.TEXT_NODE) scan(node);
-          ensureHebrewLanguageOption();
+          scheduleHebrewLanguageOption();
         }
       }
     });
@@ -189,11 +195,11 @@
 
     chrome.storage.onChanged.addListener(changes => {
       if (changes.discordILHebrewSelected) hebrewLanguageSelected = Boolean(changes.discordILHebrewSelected.newValue);
-      if (!changes.discordILEnabled) { ensureHebrewLanguageOption(); return; }
+      if (!changes.discordILEnabled) { scheduleHebrewLanguageOption(); return; }
       enabled = Boolean(changes.discordILEnabled.newValue);
       if (enabled) scan(document.body);
       else restore();
-      ensureHebrewLanguageOption();
+      scheduleHebrewLanguageOption();
     });
   }
 
