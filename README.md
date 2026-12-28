@@ -9,7 +9,7 @@ The Chromium extension source is in `extension/`.
 2. Open `chrome://extensions` (or `brave://extensions`).
 3. Enable **Developer mode**.
 4. Select **Load unpacked** and choose the `extension/` directory.
-5. Open Discord Web and enable **עברית (Discord IL)** in the language settings section.
+5. Open Discord Web → **User Settings → Language**, then choose **עברית 🇮🇱 (Discord IL)** from the language picker. This is a local translation layer; Discord does not provide an official Hebrew locale.
 
 The extension stores only its enabled/disabled preference with `chrome.storage.local`.
 
