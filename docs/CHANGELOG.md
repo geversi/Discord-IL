@@ -1,8 +1,11 @@
 # Changelog
 
-## 0.7.0 — work in progress
-- Removed the old Alt+Shift+H shortcut; language activation remains in Discord's language settings area.
-- Added Direct Message icon visibility safeguards.
-- Added browser tab unread badge mirroring based on visible Discord badge elements.
-- Added responsive Hebrew landing page.
-- Documented the Vencord desktop integration path and its limitations.
+## 0.8.0 — desktop port foundation
+- Added an initial Vencord userplugin under `vencord/discordIL`.
+- Added plugin settings for Hebrew UI translation, RTL labels, and Direct Message icon visibility.
+- Kept keyboard shortcuts out of the desktop plugin.
+- Updated desktop installation instructions to require a Vencord source build.
+- Cloudflare Pages Git integration is being configured for the main branch.
+
+## 0.7.0
+- Website and initial browser extension documentation.
