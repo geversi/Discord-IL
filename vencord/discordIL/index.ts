@@ -3,8 +3,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 import { definePluginSettings } from "@api/Settings";
-import definePlugin from "@utils/types";
-import { OptionType } from "@utils/types";
+import definePlugin, { OptionType } from "@utils/types";
 
 const settings = definePluginSettings({
     translateInterface: {
@@ -83,7 +82,6 @@ const dictionary: Record<string, string> = {
     "Start Voice Call": "התחלת שיחה קולית",
     "Create Group DM": "יצירת קבוצה פרטית",
     "New Group DM": "קבוצה פרטית חדשה",
-    "Search": "חיפוש",
     "Today": "היום",
     "Yesterday": "אתמול",
     "Members": "חברים",
@@ -128,7 +126,6 @@ const dictionary: Record<string, string> = {
     "Mark as Read": "סימון כנקרא",
     "Notification Settings": "הגדרות התראות",
     "Server Mute": "השתקת שרת",
-    "Create Channel": "יצירת ערוץ",
     "Browse Channels": "עיון בערוצים"
 };
 
@@ -225,6 +222,8 @@ export default definePlugin({
     name: "DiscordIL",
     description: "שכבת ממשק עברית ל-Discord עם תיקוני נראות.",
     settings,
+    authors: [],
+    tags: ["Appearance", "Utility"],
     start() {
         if (document.readyState === "loading") {
             document.addEventListener("DOMContentLoaded", startObserver, { once: true });
