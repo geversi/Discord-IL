@@ -16,11 +16,6 @@ const settings = definePluginSettings({
         description: "יישור רכיבי ממשק בעברית מימין לשמאל",
         default: true
     },
-    showHebrewLanguageOption: {
-        type: OptionType.BOOLEAN,
-        description: "הצגת עברית ברשימת השפות של Discord",
-        default: true
-    }
 });
 
 const dictionary: Record<string, string> = {
@@ -240,7 +235,7 @@ function stopObserver() {
 
 export default definePlugin({
     name: "DiscordIL",
-    description: "שכבת ממשק עברית ל-Discord עם תיקוני נראות.",
+    description: "שכבת תרגום עברית לממשק Discord עם שמירה על המראה המקורי.",
     settings,
     // TODO: Replace 0n with the maintainer Discord user ID before publishing.
     authors: [{ name: "Discord IL", id: 0n }],
