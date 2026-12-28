@@ -1,0 +1,32 @@
+{
+  "manifest_version": 3,
+  "name": "Discord IL — עברית לדיסקורד",
+  "version": "0.8.0",
+  "description": "שכבת תרגום עברית לממשק Discord Web.",
+  "permissions": [
+    "storage"
+  ],
+  "host_permissions": [
+    "https://discord.com/*",
+    "https://*.discord.com/*"
+  ],
+  "action": {
+    "default_title": "Discord IL",
+    "default_popup": "popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://discord.com/*",
+        "https://*.discord.com/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "css": [
+        "content.css"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}
