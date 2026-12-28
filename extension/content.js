@@ -53,7 +53,7 @@
   };
 
   const SKIP = "[role=article],[role=log],[data-list-item-id*='message'],[class*='messageContent'],[class*='markup'],[contenteditable=true],[role=textbox],textarea,input,pre,code,[translate=no]";
-  const LABELS = "button,[role=button],[role=menuitem],[role=tab],[role=option],[role=treeitem],label,h1,h2,h3,h4,h5,h6";
+  const LABELS = "button,[role=button],[role=menuitem],[role=tab],[role=option],[role=treeitem],label,h1,h2,h3,h4,h5,h6,[data-list-item-id*='channels'],[data-list-item-id*='guilds']";
   let enabled = true;
   let observer;
   const originals = new WeakMap();
@@ -78,7 +78,7 @@
       if (node.nodeType === Node.TEXT_NODE) {
         const raw = node.nodeValue || "";
         const key = raw.trim();
-        if (!key || !dictionary[key] || !node.parentElement || node.parentElement.closest(SKIP)) continue;
+        if (!key || !dictionary[key] || !node.parentElement || node.parentElement.closest(SKIP) || !node.parentElement.closest(LABELS)) continue;
         if (!node.__discordILOriginal) node.__discordILOriginal = raw;
         node.nodeValue = raw.replace(key, dictionary[key]);
         node.parentElement.classList.add("discord-il-hebrew");
