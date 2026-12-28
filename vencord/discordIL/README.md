@@ -11,13 +11,14 @@ Custom Vencord plugins require a development/source build. They are not supporte
 3. Copy this repository's `vencord/discordIL` folder into `src/userplugins/discordIL`.
 4. Run the Vencord build using the official instructions.
 5. Restart Discord. Open **Settings → Plugins → DiscordIL**.
-6. Enable the plugin. Configure translation, RTL labels, and Direct Message icon visibility in the plugin settings.
+6. Enable the plugin. Configure translation and RTL labels in the plugin settings. Discord's native language picker and icons are not modified.
 
 ## Current scope
 
 - Translates a curated set of common Discord interface labels.
 - Avoids message bodies, editable content, code blocks and user-generated text.
-- Offers settings for interface translation, RTL labels and DM icon visibility.
+- Offers settings for interface translation and RTL labels.
+- Leaves Discord's native language picker, country/flag selection and icons untouched.
 - Does not register Alt/Shift keyboard shortcuts.
 - Does not modify Discord installation files or inject an external installer.
 
