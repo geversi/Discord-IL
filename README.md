@@ -45,3 +45,8 @@ The static website is in the repository root. Cloudflare Pages should use:
 ## Disclaimer
 
 Discord is a trademark of Discord Inc. Discord IL is an unofficial community project. Discord's UI selectors and internal structure can change without notice.
+
+
+## Website deployment
+
+The `discord-il` Cloudflare Pages project is connected to this GitHub repository. Commits to `main` are configured to trigger production deployments automatically. The site is served from the repository root with no build step.
