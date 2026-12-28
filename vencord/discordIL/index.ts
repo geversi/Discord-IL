@@ -20,6 +20,11 @@ const settings = definePluginSettings({
         type: OptionType.BOOLEAN,
         description: "תיקון נראות סמלי ההודעות הישירות",
         default: true
+    },
+    showHebrewLanguageOption: {
+        type: OptionType.BOOLEAN,
+        description: "הצגת עברית ברשימת השפות של Discord",
+        default: true
     }
 });
 
@@ -179,6 +184,8 @@ const SKIP = "[role=article],[role=log],[data-list-item-id*='message'],[class*='
 
 let observer: MutationObserver | undefined;
 let style: HTMLStyleElement | undefined;
+let hebrewLanguageSelected = false;
+const HEBREW_OPTION = "[data-discord-il-hebrew-option='true']";
 
 function translateText(node: Text) {
     const parent = node.parentElement;
@@ -212,6 +219,59 @@ function scan(root: Node) {
     root.childNodes.forEach(scan);
 }
 
+
+function ensureHebrewLanguageOption() {
+    if (!settings.store.showHebrewLanguageOption) return;
+    const options = [...document.querySelectorAll<HTMLElement>("[role='option']")];
+    const reference = options.find(el =>
+        /(English, US|English, UK|Deutsch|Dansk|Español|Français|Português|日本語)/.test((el.textContent || "").trim())
+    );
+    if (!reference) return;
+    const list = reference.closest("[role='listbox']") || reference.parentElement;
+    if (!list) return;
+    let item = list.querySelector<HTMLElement>(HEBREW_OPTION);
+    if (!item) {
+        item = reference.cloneNode(false) as HTMLElement;
+        item.removeAttribute("id");
+        item.setAttribute("role", "option");
+        item.setAttribute("tabindex", "-1");
+        item.setAttribute("data-discord-il-hebrew-option", "true");
+        item.style.display = "flex";
+        item.style.alignItems = "center";
+        item.style.justifyContent = "space-between";
+        item.style.gap = "12px";
+        item.style.cursor = "pointer";
+        item.replaceChildren();
+        const left = document.createElement("span");
+        left.textContent = "🇮🇱  עברית";
+        const right = document.createElement("span");
+        right.textContent = "Hebrew";
+        right.style.marginInlineStart = "auto";
+        right.style.fontSize = "0.9em";
+        right.style.opacity = "0.9";
+        const check = document.createElement("span");
+        check.textContent = "✓";
+        check.dataset.discordIlCheck = "true";
+        check.style.display = "none";
+        item.append(left, right, check);
+        reference.insertAdjacentElement("afterend", item);
+    }
+    item.setAttribute("aria-selected", String(hebrewLanguageSelected));
+    const check = item.querySelector<HTMLElement>("[data-discord-il-check]");
+    if (check) check.style.display = hebrewLanguageSelected ? "inline" : "none";
+}
+
+function onLanguageOptionClick(event: MouseEvent) {
+    const target = event.target instanceof Element ? event.target.closest(HEBREW_OPTION) : null;
+    if (!target) return;
+    event.preventDefault();
+    event.stopPropagation();
+    event.stopImmediatePropagation();
+    hebrewLanguageSelected = true;
+    if (settings.store.translateInterface) scan(document.body);
+    ensureHebrewLanguageOption();
+}
+
 function applyStyles() {
     style?.remove();
     style = document.createElement("style");
@@ -239,26 +299,27 @@ function startObserver() {
     if (!document.body || observer) return;
     if (settings.store.translateInterface) scan(document.body);
     applyStyles();
+    ensureHebrewLanguageOption();
+    document.addEventListener("click", onLanguageOptionClick, true);
     observer = new MutationObserver(mutations => {
         if (!settings.store.translateInterface) return;
         for (const mutation of mutations) {
             if (mutation.type === "childList") mutation.addedNodes.forEach(scan);
-            else if (mutation.type === "characterData") translateText(mutation.target as Text);
-            else if (mutation.target instanceof Element) scan(mutation.target);
+            ensureHebrewLanguageOption();
         }
     });
     observer.observe(document.body, {
         subtree: true,
         childList: true,
-        characterData: true,
-        attributes: true,
-        attributeFilter: ["aria-label", "title", "placeholder"]
+        characterData: false,
+        attributes: false
     });
 }
 
 function stopObserver() {
     observer?.disconnect();
     observer = undefined;
+    document.removeEventListener("click", onLanguageOptionClick, true);
     style?.remove();
     style = undefined;
 }
