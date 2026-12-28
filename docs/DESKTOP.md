@@ -1,14 +1,26 @@
-# Desktop support — Vencord
+# Discord IL for Discord Desktop (Vencord)
 
-The current browser extension uses Chromium Manifest V3. Discord desktop is an Electron application and does not load Chrome extensions from the browser extensions page.
+Discord IL desktop support is implemented as a separate Vencord userplugin in `vencord/discordIL/index.ts`.
 
-Vencord supports custom plugins under `src/userplugins`, but these plugins must be compiled as part of a Vencord source build. There is no safe supported way to drop this browser extension folder into the installed Discord app.
+## Installation
 
-Desktop support is planned as a separate port. The translation dictionary and DOM translation logic must be adapted to Vencord APIs and tested against Discord desktop before a downloadable plugin installer can be offered.
+Custom Vencord plugins require a development/source build. They are not supported by the standard prebuilt installer as arbitrary drop-in files.
 
-Official references:
-- https://vencord.dev/
-- https://docs.vencord.dev/plugins/
-- https://vencord.cc/docs/guides/getting-started/
+1. Follow the official Vencord source installation guide: https://docs.vencord.dev/installing/
+2. In your Vencord source directory, create `src/userplugins` if it does not exist.
+3. Copy this repository's `vencord/discordIL` folder into `src/userplugins/discordIL`.
+4. Run the Vencord build using the official instructions.
+5. Restart Discord. Open **Settings → Plugins → DiscordIL**.
+6. Enable the plugin. Configure translation, RTL labels, and Direct Message icon visibility in the plugin settings.
 
-Until that work is complete, do not overwrite Discord application files or run unofficial installers.
+## Current scope
+
+- Translates a curated set of common Discord interface labels.
+- Avoids message bodies, editable content, code blocks and user-generated text.
+- Offers settings for interface translation, RTL labels and DM icon visibility.
+- Does not register Alt/Shift keyboard shortcuts.
+- Does not modify Discord installation files or inject an external installer.
+
+## Known limitations
+
+The Discord interface changes frequently. Selectors and wording must be tested against the current desktop client. The browser extension's full translation dictionary is not yet fully ported to Vencord; this plugin is an initial desktop implementation, not feature parity.
