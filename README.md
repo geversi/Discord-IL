@@ -27,7 +27,7 @@ Custom Vencord plugins require building Vencord from source. The project does no
 
 ## Website
 
-The static website is in the repository root. Cloudflare Pages should use:
+The static website is in the repository root. The website's **Download Discord IL** button points directly to the ZIP archive: `https://github.com/geversi/Discord-IL/archive/refs/heads/main.zip` (it downloads the repository ZIP instead of opening the GitHub repository page). Extract it, then load the `extension/` folder through `chrome://extensions` → Developer mode → Load unpacked. The browser extension can be enabled or disabled from its toolbar popup. Cloudflare Pages uses:
 - Production branch: `main`
 - Root directory: `/`
 - Build command: empty
