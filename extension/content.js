@@ -188,7 +188,10 @@
       for (const record of records) {
         for (const node of record.addedNodes) {
           if (node.nodeType === Node.ELEMENT_NODE || node.nodeType === Node.TEXT_NODE) scan(node);
-          scheduleHebrewLanguageOption();
+          if (node.nodeType === Node.ELEMENT_NODE &&
+              (node.matches("[role='listbox'],[role='option']") || node.querySelector?.("[role='listbox'],[role='option']"))) {
+            scheduleHebrewLanguageOption();
+          }
         }
       }
     });
