@@ -50,6 +50,7 @@
     "Privacy":"פרטיות","Accessibility":"נגישות","Text & Images":"טקסט ותמונות",
     "Voice & Video":"קול ווידאו","Activity Privacy":"פרטיות פעילות","Registered Games":"משחקים רשומים"
   };
+  Object.assign(dictionary, { ...globalThis.discordILExtra, ...dictionary });
 
   const INTERACTIVE = "button,[role='button'],[role='menuitem'],[role='tab'],[role='option'],[role='treeitem'],label,h1,h2,h3,h4,h5,h6,[data-list-item-id*='channels'],[data-list-item-id*='guilds']";
   const SKIP = "[role='article'],[role='log'],[data-list-item-id*='message'],[class*='messageContent'],[class*='markup'],[contenteditable='true'],[role='textbox'],textarea,input,pre,code,[translate='no']";
