@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Discord IL — עברית לדיסקורד",
-  "version": "0.8.2",
+  "version": "0.9.0",
   "description": "שכבת תרגום עברית לממשק Discord Web.",
   "permissions": [
     "storage"
@@ -10,6 +10,9 @@
     "https://discord.com/*",
     "https://*.discord.com/*"
   ],
+  "background": {
+    "service_worker": "background.js"
+  },
   "action": {
     "default_title": "Discord IL",
     "default_popup": "popup.html"
@@ -21,7 +24,9 @@
         "https://*.discord.com/*"
       ],
       "js": [
-        "content.js"
+        "extra.js",
+        "content.js",
+        "badge.js"
       ],
       "css": [
         "content.css"
