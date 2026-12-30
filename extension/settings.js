@@ -40,16 +40,16 @@
         if (enabled) { const check = real.cloneNode(true); check.classList.add("discordil-check"); check.style.visibility = ""; mine.lastElementChild.append(check); }
       }
     }
-    // Closed selector: show the chosen language.
+    // Closed selector: native name on one side, English name on the other, plus the flag.
     document.querySelectorAll('[role="combobox"], [aria-haspopup="listbox"]').forEach(box => {
       const target = box.closest('[class*="select"]') || box.parentElement;
-      for (const t of texts(target)) {
-        if (t.parentElement.closest('[role="option"]')) continue;
-        if (enabled && t.nodeValue === ENGLISH) { t.discordil = true; set(t, "עברית"); }
-        else if (!enabled && t.discordil && t.nodeValue === "עברית") set(t, ENGLISH);
-      }
-      if (box.value === ENGLISH && enabled) box.value = "עברית";
-      else if (box.value === "עברית" && !enabled) box.value = ENGLISH;
+      const shown = texts(target).filter(t => !t.parentElement.closest('[role="option"]') && (t.nodeValue === ENGLISH || t.discordil));
+      if (!shown.length) return;
+      shown.forEach((t, i) => { t.discordil = true; set(t, !enabled ? ENGLISH : i ? "Hebrew" : "עברית"); });
+      const flag = [...target.querySelectorAll("img")].find(i => !i.closest('[role="option"]'));
+      if (!flag) return;
+      if (enabled && flag.getAttribute("src") !== FLAG) { flag.dataset.discordilSrc = flag.getAttribute("src"); flag.src = FLAG; }
+      else if (!enabled && flag.dataset.discordilSrc) flag.src = flag.dataset.discordilSrc;
     });
   }
 
@@ -67,7 +67,7 @@
     if (!anchor) return;
     const block = document.createElement("div");
     block.id = "discordil-settings"; block.dir = "rtl"; block.setAttribute("translate", "no");
-    block.style.cssText = "margin:0 0 24px;color:var(--header-primary,inherit)";
+    block.style.cssText = "width:100%;margin:0 0 24px;color:var(--header-primary,inherit)";
     block.innerHTML = "<b>Discord IL</b>";
     for (const [key, label] of [["discordILLogo", "לוגו Discord IL"], ["discordILBadge", "מספר התראות על סמל התוסף"]]) {
       const row = document.createElement("label");
@@ -77,22 +77,54 @@
       input.onchange = () => chrome.storage.local.set({ [key]: input.checked });
       row.append(label, input); block.append(row);
     }
-    anchor.before(block);
+    // Climb out of side-by-side rows so the block gets its own line.
+    let spot = anchor;
+    while (spot.parentElement && spot.parentElement !== document.body) {
+      const p = spot.parentElement, css = getComputedStyle(p);
+      if (p.children.length > 1 && css.display !== "grid" && !(css.display.includes("flex") && css.flexDirection.startsWith("row"))) break;
+      spot = p;
+    }
+    spot.before(block);
   }
 
-  // content.js covers controls. This adds hints, labels and full phrases elsewhere.
+  // Same rules as the earlier builds: single words in controls and lists, full phrases anywhere.
+  const CONTROLS = "button,label,h1,h2,h3,h4,h5,h6,li,legend,th,[role='button'],[role='menuitem'],[role='menu'],[role='tab'],[role='tooltip'],[role='switch'],[role='option'],[role='treeitem'],[role='listitem'],[role='radio'],[role='radiogroup'],[role='group'],[role='dialog']";
+  const TEMPLATES = {"Level {count}":"רמה {count}","{count} Boosts":"{count} חיזוקים","Slowmode is enabled. Members can send one message every {count} seconds.":"מצב איטי פעיל. אפשר לשלוח הודעה אחת כל {count} שניות.","{count} devices":"{count} מכשירים","{count} weeks ago":"לפני {count} שבועות","{count} days ago":"לפני {count} ימים","{count} month ago":"לפני {count} חודשים","Ends {count}/{count}":"מסתיים ב-{count}/{count}","Quest progress: {count}%":"התקדמות המשימה: {count}%","Page {count}":"עמוד {count}","{count} minute":"דקה {count}","{count} minutes":"{count} דקות","{count}-hour":"{count} שעות","{count} servers":"{count} שרתים","{count} connections":"{count} חיבורים","Authorized on {count}/{count}/{count}":"אושר בתאריך {count}/{count}/{count}","{count} Mutual Friends":"{count} חברים משותפים","{count} Mutual Servers":"{count} שרתים משותפים","{count} Mutual Friend":"{count} חבר משותף","{count} Mutual Server":"{count} שרת משותף","All friends — {count}":"כל החברים — {count}","Online — {count}":"מחוברים — {count}","{count} ms":"{count} אלפיות שנייה","For {count} Minutes":"למשך {count} דקות","For {count} Hour":"למשך שעה {count}","For {count} Hours":"למשך {count} שעות","Maximum {count} characters.":"עד {count} תווים.","{count} Members":"{count} חברים","{count} Online":"{count} מחוברים"};
+  let undo = [];
+  const skipped = el => el.closest(SKIP) || el.closest("li,[role='listitem']")?.querySelector("time");
+  function translate(text) {
+    const words = globalThis.discordILExtra || {}, key = text.trim();
+    let out = words[key];
+    if (!out) {
+      const numbers = key.match(/\d[\d,.]*/g);
+      out = numbers && TEMPLATES[key.replace(/\d[\d,.]*/g, "{count}")];
+      if (out) numbers.forEach(n => { out = out.replace("{count}", n); });
+    }
+    if (!out || out === key) return null;
+    // A right-to-left mark keeps final punctuation on the correct side without moving the layout.
+    return text.replace(key, /[.!?:]$/.test(out) ? out + "\u200F" : out);
+  }
   function coverage() {
-    if (!enabled) return;
-    const words = globalThis.discordILExtra || {};
+    if (!enabled) {
+      undo.forEach(restore => restore()); undo = [];
+      return;
+    }
     document.querySelectorAll("[placeholder],[aria-label],[title]").forEach(el => {
-      if (el.closest(SKIP)) return;
-      for (const a of ["placeholder", "aria-label", "title"]) { const v = el.getAttribute(a); if (v && words[v]) el.setAttribute(a, words[v]); }
+      if (skipped(el)) return;
+      for (const a of ["placeholder", "aria-label", "title"]) {
+        const v = el.getAttribute(a), out = v && translate(v);
+        if (!out) continue;
+        el.setAttribute(a, out);
+        undo.push(() => { if (el.getAttribute(a) === out) el.setAttribute(a, v); });
+      }
     });
     for (const t of texts(document.body)) {
-      const key = t.nodeValue.trim(), parent = t.parentElement;
-      if (!key.includes(" ") || !words[key] || parent.closest(SKIP)) continue;
-      parent.dir = "auto";
-      t.nodeValue = t.nodeValue.replace(key, words[key]);
+      const original = t.nodeValue, parent = t.parentElement;
+      const out = translate(original);
+      if (!out || !parent || parent.closest("script,style") || skipped(parent)) continue;
+      if (!original.trim().includes(" ") && !parent.closest(CONTROLS)) continue;
+      t.nodeValue = out;
+      undo.push(() => { if (t.nodeValue === out) t.nodeValue = original; });
     }
   }
 
@@ -102,7 +134,7 @@
     const v = await chrome.storage.local.get({ discordILEnabled: true, discordILLogo: true, discordILBadge: true });
     enabled = v.discordILEnabled; settings = v; run();
   };
-  new MutationObserver(() => { clearTimeout(timer); timer = setTimeout(run, 150); }).observe(document.body, { subtree: true, childList: true });
+  new MutationObserver(() => { clearTimeout(timer); timer = setTimeout(run, 150); }).observe(document.body, { subtree: true, childList: true, characterData: true });
   chrome.storage.onChanged.addListener(load);
   load();
 })();

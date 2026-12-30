@@ -8,12 +8,12 @@
   image.src = logo;
   await image.decode();
   const style = document.createElement("style");
+  // The loading logo is painted inside the original video box, so size and position stay Discord's.
   style.textContent = `${HOME}{position:relative}
 ${HOME}::after{content:"";position:absolute;inset:0;z-index:5;pointer-events:none;background:url(${logo}) center/82% no-repeat}
-${HOME} svg,${SPIN}{visibility:hidden}
-:has(> ${SPIN}){position:relative}
-:has(> ${SPIN})::after{content:"";position:absolute;inset:15%;background:url(${logo}) center/contain no-repeat;animation:discordil-spin 1.2s ease-in-out infinite}
-@keyframes discordil-spin{0%,100%{transform:translateY(0) rotate(0)}30%{transform:translateY(-14%) rotate(-12deg)}60%{transform:translateY(0) rotate(12deg) scale(1.08,.92)}}`;
+${HOME} svg{visibility:hidden}
+${SPIN}{object-position:-10000px 0 !important;background:url(${logo}) center/60% no-repeat;animation:discordil-spin 1.2s ease-in-out infinite}
+@keyframes discordil-spin{0%,100%{transform:translateY(0) rotate(0)}30%{transform:translateY(-6%) rotate(-10deg)}60%{transform:translateY(0) rotate(10deg)}}`;
   let on = false;
   function favicon() {
     if (!on) return;
