@@ -1,31 +1,29 @@
 {
   "manifest_version": 3,
   "name": "Discord IL — עברית לדיסקורד",
-  "version": "0.8.2",
+  "version": "0.10.2",
   "description": "שכבת תרגום עברית לממשק Discord Web.",
-  "permissions": [
-    "storage"
-  ],
-  "host_permissions": [
-    "https://discord.com/*",
-    "https://*.discord.com/*"
-  ],
+  "icons": { "16": "icon16.png", "48": "icon48.png", "128": "icon128.png" },
+  "permissions": ["storage"],
+  "host_permissions": ["https://discord.com/*", "https://*.discord.com/*"],
+  "background": { "service_worker": "background.js" },
   "action": {
     "default_title": "Discord IL",
-    "default_popup": "popup.html"
+    "default_icon": { "16": "icon16.png", "48": "icon48.png", "128": "icon128.png" }
   },
+  "web_accessible_resources": [
+    { "resources": ["icon128.png"], "matches": ["https://discord.com/*", "https://*.discord.com/*"] }
+  ],
   "content_scripts": [
     {
-      "matches": [
-        "https://discord.com/*",
-        "https://*.discord.com/*"
-      ],
-      "js": [
-        "content.js"
-      ],
-      "css": [
-        "content.css"
-      ],
+      "matches": ["https://discord.com/*", "https://*.discord.com/*"],
+      "js": ["extra.js", "instant.js", "brand.js"],
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["https://discord.com/*", "https://*.discord.com/*"],
+      "js": ["content.js", "badge.js", "settings.js"],
+      "css": ["content.css"],
       "run_at": "document_idle"
     }
   ]
