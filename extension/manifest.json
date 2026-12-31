@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Discord IL — עברית לדיסקורד",
-  "version": "0.10.2",
+  "version": "0.10.3",
   "description": "שכבת תרגום עברית לממשק Discord Web.",
   "icons": { "16": "icon16.png", "48": "icon48.png", "128": "icon128.png" },
   "permissions": ["storage"],
@@ -17,7 +17,7 @@
   "content_scripts": [
     {
       "matches": ["https://discord.com/*", "https://*.discord.com/*"],
-      "js": ["extra.js", "instant.js", "brand.js"],
+      "js": ["extra.js", "extra2.js", "instant.js", "brand.js"],
       "run_at": "document_start"
     },
     {

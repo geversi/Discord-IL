@@ -33,6 +33,7 @@ export default definePlugin({
     async start() {
         provideStorage();
         await import("./extra.js");
+        await import("./extra2.js");
         await import("./instant.js");
         await import("./content.js");
         await import("./settings.js");

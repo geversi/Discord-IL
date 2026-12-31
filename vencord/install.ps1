@@ -19,7 +19,7 @@ if (-not (Test-Path $vencord)) { Run "git clone https://github.com/Vendicated/Ve
 $plugin = Join-Path $vencord 'src\userplugins\discordILPlus'
 New-Item -ItemType Directory -Force $plugin | Out-Null
 Copy-Item (Join-Path $PSScriptRoot 'discordILPlus\index.ts') $plugin -Force
-foreach ($file in 'extra.js', 'instant.js', 'content.js', 'settings.js', 'branding.js') {
+foreach ($file in 'extra.js', 'extra2.js', 'instant.js', 'content.js', 'settings.js', 'branding.js') {
     Copy-Item (Join-Path $repo "extension\$file") $plugin -Force
 }
 Set-Location $vencord
