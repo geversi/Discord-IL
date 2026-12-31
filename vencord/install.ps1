@@ -26,4 +26,19 @@ Set-Location $vencord
 Run 'pnpm install'
 Run 'pnpm build'
 Run 'pnpm inject'
+
+# Change the icon of the Discord shortcuts (desktop, Start menu, taskbar pin).
+try {
+    $png = [IO.File]::ReadAllBytes((Join-Path $repo 'extension\icon128.png'))
+    $dir = Join-Path $env:LOCALAPPDATA 'DiscordIL'
+    New-Item -ItemType Directory -Force $dir | Out-Null
+    $ico = Join-Path $dir 'discord-il.ico'
+    $header = [byte[]](0,0,1,0,1,0,128,128,0,0,1,0,32,0) + [BitConverter]::GetBytes([int]$png.Length) + [BitConverter]::GetBytes([int]22)
+    [IO.File]::WriteAllBytes($ico, [byte[]]($header + $png))
+    $shell = New-Object -ComObject WScript.Shell
+    $places = [Environment]::GetFolderPath('Desktop'), "$env:APPDATA\Microsoft\Windows\Start Menu\Programs", "$env:APPDATA\Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar"
+    Get-ChildItem $places -Recurse -Filter 'Discord.lnk' -ErrorAction SilentlyContinue | ForEach-Object {
+        $link = $shell.CreateShortcut($_.FullName); $link.IconLocation = "$ico,0"; $link.Save()
+    }
+} catch { Write-Host "Icon was not changed: $_" -ForegroundColor Yellow }
 Write-Host 'Done. Restart Discord, then enable DiscordILPlus in Vencord > Plugins.' -ForegroundColor Green

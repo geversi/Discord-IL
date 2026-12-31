@@ -32,11 +32,12 @@ export default definePlugin({
     requiresRestart: true,
     async start() {
         provideStorage();
+        // The logo goes first, so a problem elsewhere cannot block it.
+        await import("./branding.js");
         await import("./extra.js");
         await import("./extra2.js");
         await import("./instant.js");
         await import("./content.js");
         await import("./settings.js");
-        await import("./branding.js");
     }
 });

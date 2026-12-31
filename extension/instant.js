@@ -1,6 +1,6 @@
 // Translates new and changed text immediately, before the browser paints, so English does not flash.
 (() => {
-  const SKIP = "[role='article'],[role='log'],[data-list-item-id*='message'],[class*='messageContent'],[class*='markup'],[contenteditable='true'],[role='textbox'],textarea,input,pre,code,script,style,[translate='no']";
+  const SKIP = "[role='article'],[role='log'],[data-list-item-id^='chat-messages'],[class*='messageContent'],[class*='markup'],[contenteditable='true'],[role='textbox'],textarea,input,pre,code,script,style,[translate='no']";
   const CONTROLS = "button,label,h1,h2,h3,h4,h5,h6,li,legend,th,[role='button'],[role='menuitem'],[role='menu'],[role='tab'],[role='tooltip'],[role='switch'],[role='option'],[role='treeitem'],[role='listitem'],[role='radio'],[role='group'],[role='dialog']";
   let undo = [], on = false;
   // Phrases that contain a name: translate the words and keep the name exactly as it is.
@@ -42,7 +42,37 @@
       undo.push({ node: el, restore: () => { if (el.getAttribute(a) === out) el.setAttribute(a, value); } });
     }
   }
+  globalThis.discordILExtra = Object.assign(globalThis.discordILExtra || {}, { "Requests": "בקשות", "Spam": "ספאם", "Decline": "דחייה", "Accept DM": "אישור ההודעה", "Message Requests": "בקשות להודעות" });
+  const FLAG = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 27 18"><path fill="#fff" d="M0 0h27v18H0z"/><path stroke="#0038b8" stroke-width="2.4" d="M0 3h27M0 15h27"/><path fill="none" stroke="#0038b8" d="M13.5 5.2l3.3 5.7h-6.6zM13.5 12.8l-3.3-5.7h6.6z"/></svg>');
+  // The closed language selector is switched before it is painted; settings.js handles switching back.
+  function selector(node) {
+    const parent = node.parentElement;
+    if (node.nodeValue !== "English, US" || !parent || parent.closest("[role='option'],[role='article'],[role='log']")) return;
+    const box = parent.closest("[class*='select']");
+    if (!box || !box.querySelector("[role='combobox'],[aria-haspopup='listbox']")) return;
+    const native = !box.discordilNamed;
+    box.discordilNamed = true;
+    node.discordil = true;
+    node.nodeValue = native ? "עברית" : "Hebrew";
+    const flag = box.querySelector("img");
+    if (flag && flag.getAttribute("src") !== FLAG) { flag.dataset.discordilSrc = flag.getAttribute("src"); flag.src = FLAG; }
+  }
+  const COUNTS = [[/^Pending Requests — (\d+)$/, "בקשות ממתינות — "], [/^(\d+)m ago$/, "לפני דקות: "], [/^(\d+) Mutual Servers$/, "שרתים משותפים: "]];
+  function counted(node) {
+    const parent = node.parentElement, original = node.nodeValue;
+    if (!parent || parent.closest(SKIP)) return;
+    for (const [pattern, words] of COUNTS) {
+      const m = original.trim().match(pattern);
+      if (!m) continue;
+      const out = words + m[1];
+      node.nodeValue = out;
+      undo.push({ node, restore: () => { if (node.nodeValue === out) node.nodeValue = original; } });
+      return;
+    }
+  }
   function text(node) {
+    selector(node);
+    counted(node);
     namedText(node);
     const parent = node.parentElement, key = node.nodeValue.trim();
     const out = (globalThis.discordILExtra || {})[key];
