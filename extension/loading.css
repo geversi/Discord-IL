@@ -1,0 +1,2 @@
+/* Applied by the browser before the page is drawn, so the loading logo cannot arrive late. */
+video[data-testid="app-spinner"]{object-position:-10000px 0 !important;background:url("chrome-extension://__MSG_@@extension_id__/icon128.png") center/60% no-repeat !important}
