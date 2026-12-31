@@ -37,6 +37,7 @@ export default definePlugin({
         await import("./extra.js");
         await import("./extra2.js");
         await import("./fix.js");
+        await import("./list.js");
         await import("./instant.js");
         await import("./content.js");
         await import("./settings.js");

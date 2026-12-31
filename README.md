@@ -1,51 +1,56 @@
-# Discord IL 🇮🇱
+<div dir="rtl">
 
-Unofficial Hebrew localization for Discord Web and a separate Vencord userplugin for Discord Desktop. This project is independent and is not affiliated with Discord Inc.
+<p align="center">
+  <img src="extension/icon128.png" width="128" alt="Discord IL">
+</p>
 
-## Browser extension
+<h1 align="center">Discord IL</h1>
+<p align="center"><b>Discord בעברית · בדפדפן ובאפליקציה למחשב</b></p>
+<p align="center"><a href="https://discord-il.pages.dev/">לאתר הפרויקט</a> · <a href="https://discord-il.pages.dev/#guide">מדריך מפורט</a></p>
 
-The Chromium extension source is in `extension/`.
-1. Download this repository as ZIP and extract it.
-2. Open `chrome://extensions` (or `brave://extensions`).
-3. Enable **Developer mode**.
-4. Select **Load unpacked** and choose the `extension/` directory.
-5. Click the **Discord IL** toolbar icon and enable **הפעלת התרגום**. The native Discord language and country/flag selection are left untouched.
+---
 
-The extension stores only its enabled/disabled preference with `chrome.storage.local`.
+## מה זה?
 
-## Desktop app — Vencord
+Discord IL הוא פרויקט קהילתי שמתרגם את ממשק Discord לעברית. הוא אינו רשמי ואינו קשור ל-Discord Inc.
 
-A separate custom Vencord userplugin is provided in `vencord/discordIL/index.ts`. It is not a Chrome extension and cannot be loaded by dropping a file into Discord's installation directory.
+## מה הוא עושה
 
-To use it:
-1. Set up a Vencord development/source build by following the official guide: https://docs.vencord.dev/installing/
-2. Copy the `vencord/discordIL` folder into `src/userplugins/discordIL` in your Vencord source checkout.
-3. Build Vencord and restart Discord.
-4. Open **Settings → Plugins → DiscordIL** and enable/configure the plugin.
+- **תרגום הממשק:** כפתורים, תפריטים, הגדרות והודעות מערכת. התרגום עדיין חלקי.
+- **עברית בבורר השפות:** הגדרות ← שפה ושעה ← עברית.
+- **לוגו והתראות:** לוגו בכפתור ההודעות הישירות, בלשונית ובמסך הטעינה.
+- **פרטיות:** ההודעות שלכם לא מתורגמות ולא נשלחות לשום מקום.
 
-Custom Vencord plugins require building Vencord from source. The project does not provide an installer or prebuilt modified Discord client. See [docs/DESKTOP.md](docs/DESKTOP.md).
+## התקנה
 
-## Website
+### דפדפן (Chrome / Brave)
 
-The static website is in the repository root. The website's **Download Discord IL** button points directly to the ZIP archive: `https://codeload.github.com/geversi/Discord-IL/zip/refs/heads/main` (it downloads the repository ZIP instead of opening the GitHub repository page). Extract it, then load the `extension/` folder through `chrome://extensions` → Developer mode → Load unpacked. The browser extension can be enabled or disabled from its toolbar popup. Cloudflare Pages uses:
-- Production branch: `main`
-- Root directory: `/`
-- Build command: empty
-- Build output directory: `/`
+1. [מורידים ZIP](https://codeload.github.com/geversi/Discord-IL/zip/refs/heads/main) ומחלצים.
+2. פותחים `chrome://extensions` ומפעילים Developer mode.
+3. לוחצים Load unpacked ובוחרים את התיקייה `extension`.
+4. מרעננים את Discord ובוחרים עברית.
 
-## Current work
+### אפליקציה ל-Windows
 
-- Hebrew interface dictionary and dynamic DOM translation.
-- Avoids translating message bodies, editable content, code blocks and user-generated content.
-- Discord's native icons, language picker, country and flag selection are left untouched.
-- Separate Vencord desktop plugin with settings and no keyboard shortcut.
-- Responsive Hebrew landing page.
+1. סוגרים את Discord.
+2. מורידים מהאתר את `Discord-IL-Install.bat` ולוחצים עליו פעמיים.
+3. מקלידים `1` להתקנה ובוחרים את ה-Discord הרצוי (רגיל, PTB או Canary).
+4. מפעילים את `DiscordILPlus` בהגדרות ← Vencord ← Plugins.
 
-## Disclaimer
+**להסרה** מפעילים את אותו קובץ ומקלידים `2`.
 
-Discord is a trademark of Discord Inc. Discord IL is an unofficial community project. Discord's UI selectors and internal structure can change without notice.
+## מבנה המאגר
 
+| נתיב | תוכן |
+|---|---|
+| `extension/` | תוסף הדפדפן |
+| `vencord/` | התוסף והמתקין לאפליקציה |
+| `index.html`, `style.css` | אתר הפרויקט |
+| `Discord-IL-Install.bat` | קובץ ההתקנה וההסרה |
+| `docs/` | מסמכי עבודה |
 
-## Website deployment
+## חשוב לדעת
 
-The `discord-il` Cloudflare Pages project is connected to this GitHub repository. Commits to `main` are configured to trigger production deployments automatically. The site is served from the repository root with no build step.
+שינוי Discord נוגד את תנאי השימוש שלו, ולכן אפשר להיחסם. השימוש על אחריותכם.
+
+</div>
