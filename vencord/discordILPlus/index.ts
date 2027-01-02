@@ -14,7 +14,12 @@ function provideStorage() {
     const listeners: ((changes: any) => void)[] = [];
     w.chrome.storage = {
         local: {
-            get: async (defaults: any) => ({ ...defaults, ...await DataStore.get("DiscordIL") }),
+            // Discord stays untouched until Hebrew is chosen in the language list.
+            get: async (defaults: any) => ({
+                ...defaults,
+                ...("discordILEnabled" in defaults && { discordILEnabled: false }),
+                ...await DataStore.get("DiscordIL")
+            }),
             set: async (values: any) => {
                 await DataStore.set("DiscordIL", { ...await DataStore.get("DiscordIL"), ...values });
                 const changes = Object.fromEntries(Object.entries(values).map(([k, v]) => [k, { newValue: v }]));

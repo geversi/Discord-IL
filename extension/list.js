@@ -2,7 +2,7 @@
 (() => {
   const ENGLISH = "English, US";
   const FLAG = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 27 18"><path fill="#fff" d="M0 0h27v18H0z"/><path stroke="#0038b8" stroke-width="2.4" d="M0 3h27M0 15h27"/><path fill="none" stroke="#0038b8" d="M13.5 5.2l3.3 5.7h-6.6zM13.5 12.8l-3.3-5.7h6.6z"/></svg>');
-  let on = true, choosing = false;
+  let on = true;
   const texts = el => { const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), out = []; while (w.nextNode()) if (w.currentNode.nodeValue.trim()) out.push(w.currentNode); return out; };
 
   function row() {
@@ -21,7 +21,12 @@
     mine.addEventListener("click", e => {
       e.stopPropagation();
       chrome.storage.local.set({ discordILEnabled: true, discordILBadge: true, discordILLogo: true });
-      choosing = true; english.click(); choosing = false;
+      // Press the current English row, marked so it is not mistaken for the person choosing English.
+      const target = [...document.querySelectorAll('[role="option"]')].find(o => !o.dataset.discordil && o.textContent.includes(ENGLISH));
+      if (!target) return;
+      target.dataset.discordil = "pass";
+      target.click();
+      delete target.dataset.discordil;
     });
     const check = [...english.querySelectorAll("svg")].pop();
     if (on && check) {
@@ -43,7 +48,6 @@
     }
   }
 
-  // "choosing" keeps the programmatic English click from turning Hebrew off elsewhere.
   new MutationObserver(() => { if (document.querySelector('[role="option"],[role="combobox"],[aria-haspopup="listbox"]')) { row(); box(); } })
     .observe(document.documentElement, { subtree: true, childList: true, characterData: true });
   const load = async () => { on = (await chrome.storage.local.get({ discordILEnabled: true })).discordILEnabled; };

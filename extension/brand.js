@@ -1,22 +1,20 @@
-// Logo on the home button, the tab icon (with unread badge) and the loading screen.
-(async () => {
+// Logo on the home button, tab and loading screen. Everything stays original unless Hebrew is on.
+(() => {
   const HOME = '[data-list-item-id="guildsnav___home"]';
   const SPIN = 'video[data-testid="app-spinner"]';
-  const blob = await (await fetch(chrome.runtime.getURL("icon128.png"))).blob();
-  const logo = await new Promise(done => { const r = new FileReader(); r.onload = () => done(r.result); r.readAsDataURL(blob); });
-  const image = new Image();
-  image.src = logo;
-  await image.decode();
+  const URL = chrome.runtime.getURL("icon128.png");
   const style = document.createElement("style");
-  // The loading logo is painted inside the original video box, so size and position stay Discord's.
   style.textContent = `${HOME}{position:relative}
-${HOME}::after{content:"";position:absolute;inset:0;z-index:5;pointer-events:none;background:url(${logo}) center/82% no-repeat}
+${HOME}::after{content:"";position:absolute;inset:0;z-index:5;pointer-events:none;background:url("${URL}") center/82% no-repeat}
 ${HOME} svg{visibility:hidden}
-${SPIN}{object-position:-10000px 0 !important;background:url(${logo}) center/60% no-repeat;animation:discordil-spin 1.2s ease-in-out infinite}
-@keyframes discordil-spin{0%,100%{transform:translateY(0) rotate(0)}30%{transform:translateY(-6%) rotate(-10deg)}60%{transform:translateY(0) rotate(10deg)}}`;
-  let on = false;
+${SPIN}{object-position:-10000px 0 !important;background:url("${URL}") center/60% no-repeat !important}`;
+  const remember = value => { try { localStorage.discordILLogo = value ? "1" : ""; } catch {} };
+  // The last choice is read at once, so the loading screen is right from the first frame.
+  try { if (localStorage.discordILLogo === "1") document.documentElement.append(style); } catch {}
+
+  let on = false, image, timer;
   function favicon() {
-    if (!on) return;
+    if (!on || !image) return;
     const n = document.title.match(/^\((\d+)\)/)?.[1];
     const canvas = document.createElement("canvas");
     canvas.width = canvas.height = 64;
@@ -37,12 +35,29 @@ ${SPIN}{object-position:-10000px 0 !important;background:url(${logo}) center/60%
   async function apply() {
     const v = await chrome.storage.local.get({ discordILEnabled: true, discordILLogo: true });
     on = v.discordILEnabled && v.discordILLogo;
+    remember(on);
     if (on) { document.documentElement.append(style); favicon(); return; }
     style.remove();
     document.querySelectorAll("link[data-original]").forEach(link => { link.href = link.dataset.original; });
   }
-  const watch = () => { new MutationObserver(favicon).observe(document.head, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["href"] }); favicon(); };
+  // If Discord itself is switched to another language (also by keyboard), Hebrew turns off.
+  function language() {
+    const lang = document.documentElement.lang;
+    clearTimeout(timer);
+    if (lang && !/^(en|he)/i.test(lang)) timer = setTimeout(() => chrome.storage.local.set({ discordILEnabled: false }), 3000);
+  }
+  async function start() {
+    new MutationObserver(language).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+    new MutationObserver(favicon).observe(document.head, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["href"] });
+    language();
+    const blob = await (await fetch(URL)).blob();
+    const data = await new Promise(done => { const r = new FileReader(); r.onload = () => done(r.result); r.readAsDataURL(blob); });
+    image = new Image();
+    image.src = data;
+    await image.decode();
+    favicon();
+  }
   chrome.storage.onChanged.addListener(apply);
-  await apply();
-  if (document.readyState === "loading") addEventListener("DOMContentLoaded", watch); else watch();
+  apply();
+  if (document.readyState === "loading") addEventListener("DOMContentLoaded", start); else start();
 })();
