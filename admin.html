@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>דיווחים · Discord IL</title>
+<style>body{margin:0;padding:20px;background:#17191F;color:#fff;font:15px/1.6 Arial,sans-serif}input,button{padding:8px 12px;font:inherit}article{background:#22252E;border-radius:10px;padding:14px;margin:14px 0}article img{max-width:100%;display:block;margin-top:10px}p{white-space:pre-wrap}</style></head>
+<body><h1>דיווחים</h1><form><input type="password" placeholder="סיסמת צוות" required> <button>הצגה</button></form><div></div>
+<script>
+const out = document.querySelector('div');
+document.querySelector('form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const headers = { 'x-admin-key': e.target.querySelector('input').value };
+  const response = await fetch('/api/report', { headers });
+  if (!response.ok) { out.textContent = 'הסיסמה שגויה או שעדיין לא הוגדרה.'; return; }
+  const reports = await response.json();
+  out.textContent = reports.length ? '' : 'אין דיווחים.';
+  for (const report of reports) {
+    const box = document.createElement('article'), date = document.createElement('small'), text = document.createElement('p');
+    date.textContent = report.id.slice(0, 16).replace('T', ' ');
+    text.textContent = report.text;
+    box.append(date, text); out.append(box);
+    for (const key of report.images) {
+      const image = await fetch('/api/report?image=' + encodeURIComponent(key), { headers });
+      if (image.ok) { const img = new Image(); img.src = URL.createObjectURL(await image.blob()); box.append(img); }
+    }
+  }
+});
+</script></body></html>
